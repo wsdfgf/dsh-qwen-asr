@@ -20,16 +20,19 @@ task → result) or the inline sync model; the transcript joins the prompt and t
 ## 安装
 
 - 从 [Releases](https://github.com/wsdfgf/dsh-qwen-asr/releases) 下载
-  `dsh-qwen-asr-1.2.0.tgz`，在 DSH 侧边栏「插件」页面用「添加插件」选择本地目录或
+  `dsh-qwen-asr-1.3.0.tgz`，在 DSH 侧边栏「插件」页面用「添加插件」选择本地目录或
   tarball 安装。
 - 或克隆本仓库后，在插件页以本地目录安装。
 - 从旧版本升级后需要重启 DSH（新增的客户端配置页才会被加载）；首次安装后刷新一次页面。
 
 ## 功能
 
-- **上传自动转写**：聊天中上传 `.mp3/.wav/.m4a/.aac/.ogg/.flac/.amr/.webm` 等音频后，
-  Host 在模型收到该消息前完成「临时上传 → 异步转写 → 下载结果」，把转写结果追加在
-  附件句柄之后（不修改附件本身）。转写失败时追加失败说明，模型会如实告知。
+- **上传自动转写（仅音频）**：聊天中上传 `.mp3/.wav/.m4a/.m4b/.aac/.ogg/.oga/.opus/.flac/.amr/.wma/.aiff/.aif/.caf`
+  等音频后，Host 在模型收到该消息前完成「临时上传 → 异步转写 → 下载结果」，把转写结果
+  追加在附件句柄之后（不修改附件本身）。转写失败时追加失败说明，模型会如实告知。
+  **视频容器（`.mp4/.webm/.3gp/.mkv/.mov/.m4v`）默认不再自动转写**，上传视频时插件不会拦截，
+  文件原样交回模型/多模态桥接按原生视频处理；仍可在明确需要时调用工具转写其音轨。
+  若旧配置的 `audioExtensions` 里仍包含 `mp4`/`webm`/`3gp`，请删除对应项，否则仍会被自动转写。
 - **原始模型输出**：工具 `qwen_transcribe_audio` 返回 `text`（识别原文）与 `raw`
   （提交响应、任务查询响应、识别结果 JSON）。长结果会做截断，避免刷爆上下文。
 - **两种接口可切换**：`api=filetrans`（默认，长音频）或 `api=sync`（同步内联，
@@ -64,7 +67,7 @@ task → result) or the inline sync model; the transcript joins the prompt and t
 | `uploadTimeoutMs` | `600000` | 临时上传超时（大文件需更久） |
 | `taskTimeoutMs` | `900000` | 等待异步任务完成的总超时 |
 | `pollIntervalMs` | `3000` | 任务轮询间隔 |
-| `audioExtensions` | 常见音频扩展名 | 自动转写识别的扩展名集合 |
+| `audioExtensions` | 纯音频扩展名（不含 mp4/webm/3gp 等视频容器） | 自动转写识别的扩展名集合；向其中加入 `mp4` 等会让视频容器也自动转写 |
 
 ## 使用
 
@@ -72,8 +75,8 @@ task → result) or the inline sync model; the transcript joins the prompt and t
    `DASHSCOPE_API_KEY` 后重启 DSH。
 2. 在聊天中直接上传音频文件并提问，例如「把这段录音的要点列出来」。
    插件会先完成异步转写（大文件可能需要一两分钟），模型基于转写文本回答。
-3. 需要原始模型输出时，让模型对某个音频路径调用 `qwen_transcribe_audio`，
-   工具结果会包含 `Transcript` 与 `Raw Qwen API output` 两段。
+3. 需要原始模型输出时，让模型对某个音频路径（或明确要求转写某个视频音轨时对视频路径）
+   调用 `qwen_transcribe_audio`，工具结果会包含 `Transcript` 与 `Raw Qwen API output` 两段。
 
 ## 限制
 

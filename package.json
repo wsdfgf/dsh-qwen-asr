@@ -1,6 +1,6 @@
 {
   "name": "dsh-qwen-asr",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "type": "module",
   "description": "Qwen speech-to-text plugin for DeepSeek Harness: async filetrans for long recordings, sync ASR for short clips, raw API output preserved.",
   "license": "MIT",

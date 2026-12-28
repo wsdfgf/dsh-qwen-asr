@@ -20,6 +20,7 @@ import {
   formatTranscriptFailure,
   formatTranscriptInjection,
   isAudioName,
+  isTranscribableName,
   normalizeConfig,
   readAudioFileBytes,
   renderRawOutput,
@@ -381,10 +382,10 @@ export function apply(ctx, rawConfig) {
     ctx.tools.register({
       name: 'qwen_transcribe_audio',
       description:
-        'Transcribe an audio file with Qwen and return the transcript plus the raw ASR response. ' +
-        'Long recordings use the asynchronous filetrans model (temporary upload, then polling), ' +
-        'so this call can take a while. Use it for audio attachments or an audio path the user ' +
-        'names; it cannot read non-audio files.',
+        'Transcribe an audio or video file with Qwen and return the transcript plus the raw ASR response. ' +
+        'Long recordings use the asynchronous filetrans model (temporary upload, then polling), so this call can take a while. ' +
+        'Use it for audio attachments or a path the user names; it cannot read non-media files. ' +
+        'Uploaded video containers are not auto-transcribed: call this only when the user asks for a transcript of the audio track.',
       // Raw JSON Schema (the wire form `defineTool` would compile): this plugin
       // registers without importing Host libraries, so the parameter schema is
       // authored directly in the enforced JSON Schema subset.
@@ -394,7 +395,7 @@ export function apply(ctx, rawConfig) {
           path: {
             type: 'string',
             description:
-              'Audio file path: absolute, or relative to the session working directory. ' +
+              'Audio or video file path: absolute, or relative to the session working directory. ' +
               'Uploaded files appear in the conversation as saved read-only paths.',
           },
           language: {
@@ -442,8 +443,8 @@ export function apply(ctx, rawConfig) {
         const config = currentConfig();
         const signal = exec?.signal;
         const path = resolveAudioPath(args.path, exec, service('workingDirectory'));
-        if (!isAudioName(path, config.audioExtensions)) {
-          throw new Error(`Not a recognized audio file: ${path}`);
+        if (!isTranscribableName(path, config.audioExtensions)) {
+          throw new Error(`Not a recognized audio or video file: ${path}`);
         }
         const bytes = await readAudioFileBytes(path, config, signal);
         const override = {};
